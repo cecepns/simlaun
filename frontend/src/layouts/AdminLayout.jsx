@@ -32,7 +32,7 @@ const AdminLayout = () => {
 
       {/* Sidebar */}
       <aside 
-        className={`w-64 bg-white border-r border-slate-200 flex flex-col fixed md:sticky top-0 left-0 h-screen z-40 overflow-y-auto transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        className={`w-64 bg-white border-r border-slate-200 flex flex-col fixed md:sticky top-0 left-0 h-screen z-40 overflow-y-auto transition-transform duration-300 ease-in-out md:translate-x-0 print:hidden ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -115,7 +115,7 @@ const AdminLayout = () => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
         {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10 print:hidden">
           {/* Mobile Menu Hamburger & Logo Button */}
           <div className="flex items-center space-x-3 md:hidden">
             <button 

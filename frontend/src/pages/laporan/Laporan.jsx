@@ -281,7 +281,7 @@ const Laporan = () => {
       </div>
 
       {/* Printable Area Report Sheet */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden print:border-0 print:shadow-none p-6 md:p-8">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden print:overflow-visible print:p-0 print:border-0 print:shadow-none p-6 md:p-8">
         
         {/* Document Header for Printing */}
         <div className="hidden print:block text-center border-b border-slate-200 pb-6 mb-6">
