@@ -88,6 +88,8 @@ const Laporan = () => {
       'Nama Paket',
       'Tipe Laundry',
       'Berat (Kg)',
+      'Jumlah Item (Pcs)',
+      'Detail Item Pakaian',
       'Status Cucian',
       'Status Pembayaran',
       'Total Tagihan (Rp)',
@@ -107,6 +109,8 @@ const Laporan = () => {
       item.package_name,
       item.transaction_type,
       item.total_weight || 0,
+      item.total_items || 0,
+      item.items_detail || '-',
       item.current_status,
       item.payment_status === 'PAID' ? 'LUNAS' : 'BELUM LUNAS',
       item.total_amount,
@@ -300,12 +304,14 @@ const Laporan = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-100 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                    <th className="px-6 py-4 whitespace-nowrap w-[200px]">No Transaksi</th>
+                    <th className="px-6 py-4 whitespace-nowrap w-[180px]">No Transaksi</th>
                     <th className="px-6 py-4 whitespace-nowrap w-[150px]">Tanggal</th>
-                    <th className="px-6 py-4 whitespace-nowrap w-[250px]">Nama Santri</th>
-                    <th className="px-6 py-4 whitespace-nowrap w-[100px]">Gender</th>
-                    <th className="px-6 py-4 whitespace-nowrap w-[180px]">Asrama</th>
+                    <th className="px-6 py-4 whitespace-nowrap w-[220px]">Nama Santri</th>
+                    <th className="px-6 py-4 whitespace-nowrap w-[90px]">Gender</th>
+                    <th className="px-6 py-4 whitespace-nowrap w-[160px]">Asrama</th>
                     <th className="px-6 py-4 whitespace-nowrap">Paket</th>
+                    <th className="px-6 py-4 text-center whitespace-nowrap">Jml Item</th>
+                    <th className="px-6 py-4 whitespace-nowrap min-w-[200px]">Detail Item</th>
                     <th className="px-6 py-4 text-center whitespace-nowrap">Status</th>
                     <th className="px-6 py-4 text-right whitespace-nowrap">Tagihan</th>
                   </tr>
@@ -313,7 +319,7 @@ const Laporan = () => {
                 <tbody className="divide-y divide-slate-100 text-slate-700 font-medium text-xs align-middle">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-12 text-slate-700 font-bold">Tidak ada data laporan yang cocok dengan filter.</td>
+                      <td colSpan={10} className="text-center py-12 text-slate-700 font-bold">Tidak ada data laporan yang cocok dengan filter.</td>
                     </tr>
                   ) : (
                     data.map((item) => (
@@ -325,13 +331,13 @@ const Laporan = () => {
                             <span>{dayjs(item.created_at).format('DD MMM YYYY, HH:mm')}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap w-[250px]">
+                        <td className="px-6 py-4 whitespace-nowrap w-[220px]">
                           <div className="space-y-0.5">
                             <p className="text-slate-800 font-bold">{item.santri_name}</p>
                             <p className="text-[10px] text-slate-600 font-bold">NIS: {item.santri_nis}</p>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap w-[100px]">
+                        <td className="px-6 py-4 whitespace-nowrap w-[90px]">
                           <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
                             item.santri_gender === 'L' 
                               ? 'bg-blue-50 text-blue-700 border-blue-100' 
@@ -340,7 +346,7 @@ const Laporan = () => {
                             {item.santri_gender === 'L' ? 'Putra' : 'Putri'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap w-[180px] text-slate-700">{item.asrama_name || '-'}</td>
+                        <td className="px-6 py-4 whitespace-nowrap w-[160px] text-slate-700">{item.asrama_name || '-'}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold inline-block border ${
                             item.transaction_type === 'BULANAN' 
@@ -349,6 +355,24 @@ const Laporan = () => {
                           }`}>
                             {item.package_name}
                           </span>
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap font-bold">
+                          <span className="px-2.5 py-1 rounded-lg text-xs bg-slate-100 text-slate-800 border border-slate-200">
+                            {item.total_items || 0} pcs
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-slate-600 max-w-xs">
+                          {item.items && item.items.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {item.items.map((it, idx) => (
+                                <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                  {it.clothing_type_name}{it.clothing_color_name ? ` (${it.clothing_color_name})` : ''} <b className="ml-1 text-slate-900">x{it.quantity}</b>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 italic">{item.items_detail || '-'}</span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-center whitespace-nowrap">
                           <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-primary-50 text-primary-700 border border-primary-100 uppercase">
@@ -365,11 +389,12 @@ const Laporan = () => {
               </table>
             </div>
 
-            {/* Financial Summary */}
+            {/* Financial & Operational Summary */}
             {data.length > 0 && (
               <div className="flex justify-end pt-6 border-t border-slate-100">
-                <div className="w-full md:w-80 space-y-2 text-right">
-                  <p className="text-sm font-semibold text-slate-500">Total Transaksi: <span className="text-slate-800 font-bold">{data.length} pcs</span></p>
+                <div className="w-full md:w-96 space-y-2 text-right">
+                  <p className="text-sm font-semibold text-slate-500">Total Transaksi: <span className="text-slate-800 font-bold">{data.length} transaksi</span></p>
+                  <p className="text-sm font-semibold text-slate-500">Total Pakaian/Baju: <span className="text-slate-800 font-bold">{data.reduce((acc, curr) => acc + Number(curr.total_items || 0), 0)} Pcs</span></p>
                   <p className="text-lg font-bold text-slate-700">Total Pendapatan: <span className="text-primary-600 font-black">
                     Rp {data.reduce((acc, curr) => acc + Number(curr.total_amount), 0).toLocaleString('id-ID')}
                   </span></p>

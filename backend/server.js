@@ -276,10 +276,12 @@ app.get('/api/reports', authenticateToken, async (req, res) => {
     try {
         const { start_date, end_date, type, admin_id, asrama_id, status, gender } = req.query;
         let query = `
-            SELECT t.*, s.full_name as santri_name, s.nis as santri_nis, s.gender as santri_gender, a.name as asrama_name, p.name as package_name, u.full_name as admin_name
+            SELECT t.*, s.full_name as santri_name, s.nis as santri_nis, s.gender as santri_gender, s.kelas,
+                   a.name as asrama_name, k.name as kamar_name, p.name as package_name, u.full_name as admin_name
             FROM laundry_transactions t
             JOIN santri s ON t.santri_id = s.id
             LEFT JOIN asrama a ON s.asrama_id = a.id
+            LEFT JOIN kamar k ON s.kamar_id = k.id
             JOIN laundry_packages p ON t.laundry_package_id = p.id
             JOIN users u ON t.admin_id = u.id
             WHERE t.deleted_at IS NULL
@@ -316,6 +318,31 @@ app.get('/api/reports', authenticateToken, async (req, res) => {
 
         query += ' ORDER BY t.created_at DESC';
         const [rows] = await db.query(query, params);
+
+        if (rows.length > 0) {
+            const trxIds = rows.map(r => r.id);
+            const [itemRows] = await db.query(`
+                SELECT ti.transaction_id, ti.quantity, ct.name as clothing_type_name, cc.name as clothing_color_name
+                FROM laundry_transaction_items ti
+                JOIN clothing_types ct ON ti.clothing_type_id = ct.id
+                LEFT JOIN clothing_colors cc ON ti.clothing_color_id = cc.id
+                WHERE ti.transaction_id IN (?)
+            `, [trxIds]);
+
+            const itemMap = {};
+            itemRows.forEach(item => {
+                if (!itemMap[item.transaction_id]) itemMap[item.transaction_id] = [];
+                itemMap[item.transaction_id].push(item);
+            });
+
+            rows.forEach(r => {
+                const items = itemMap[r.id] || [];
+                r.items = items;
+                r.total_items = items.reduce((sum, i) => sum + Number(i.quantity), 0);
+                r.items_detail = items.map(i => `${i.clothing_type_name}${i.clothing_color_name ? ` (${i.clothing_color_name})` : ''} x${i.quantity}`).join(', ');
+            });
+        }
+
         sendResponse(res, 200, true, rows);
     } catch (error) {
         console.error(error);
